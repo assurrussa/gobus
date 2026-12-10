@@ -5,16 +5,19 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/assurrussa/gobus"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/console"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
+
+	"github.com/assurrussa/gobus"
 )
 
-type Get func(context.Context, GetPost) (PostView, error)
-type Update func(context.Context, UpdatePost) error
+type (
+	Get    func(context.Context, GetPost) (PostView, error)
+	Update func(context.Context, UpdatePost) error
+)
 
 func WithBus(get GetPostHandler, update UpdatePostHandler) (Get, Update) {
 	bus := gobus.New()
@@ -25,6 +28,7 @@ func WithBus(get GetPostHandler, update UpdatePostHandler) (Get, Update) {
 	return func(ctx context.Context, q GetPost) (PostView, error) { return bus.DispatchResult[PostView](ctx, q) },
 		func(ctx context.Context, c UpdatePost) error { return bus.Dispatch(ctx, c) }
 }
+
 func Direct(get GetPostHandler, update UpdatePostHandler) (Get, Update) {
 	return get.Execute, update.Execute
 }
@@ -62,6 +66,7 @@ func HTTP(get Get, update Update, actor Actor) laravel.Routes {
 		})
 	}}
 }
+
 func failure(err error) *web.Response {
 	switch {
 	case errors.Is(err, ErrForbidden):

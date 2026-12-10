@@ -12,20 +12,22 @@ var (
 	ErrTitle     = errors.New("title required")
 )
 
-type Post struct{ ID, Owner, Title string }
-type GetPost struct{ Actor, ID string }
-type UpdatePost struct{ Actor, ID, Title string }
-type PostView struct{ ID, Title string }
-type Reader interface {
-	Read(context.Context, string) (Post, error)
-}
-type Store interface {
-	Reader
-	Save(context.Context, Post) error
-}
-type ReindexPost struct{ ID string }
-type ScheduleReindex func(context.Context, ReindexPost) error
-type GetPostHandler struct{ Posts Reader }
+type (
+	Post       struct{ ID, Owner, Title string }
+	GetPost    struct{ Actor, ID string }
+	UpdatePost struct{ Actor, ID, Title string }
+	PostView   struct{ ID, Title string }
+	Reader     interface {
+		Read(ctx context.Context, id string) (Post, error)
+	}
+	Store interface {
+		Reader
+		Save(ctx context.Context, post Post) error
+	}
+	ReindexPost     struct{ ID string }
+	ScheduleReindex func(context.Context, ReindexPost) error
+	GetPostHandler  struct{ Posts Reader }
+)
 
 func (h GetPostHandler) Execute(ctx context.Context, q GetPost) (PostView, error) {
 	post, err := h.Posts.Read(ctx, q.ID)

@@ -78,10 +78,23 @@ linters:
       rules:
         main:
           list-mode: strict
+          files:
+            - "!**/internal/example/laravelcqrs/*.go"
           allow:
             - $gostd
             - github.com/assurrussa/gobus
             - go.uber.org/mock/gomock
+        laravel-cqrs-example:
+          list-mode: strict
+          files:
+            - "**/internal/example/laravelcqrs/*.go"
+          allow:
+            - $gostd
+            - github.com/assurrussa/gobus
+            - github.com/assurrussa/gouploads/backends/sqloutbox
+            - github.com/assurrussa/laravel-go-uploads/drivers/outbox
+            - github.com/assurrussa/outbox
+            - go.laravel.com
     errorlint:
       errorf: true
       asserts: true
