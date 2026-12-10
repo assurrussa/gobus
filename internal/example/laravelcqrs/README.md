@@ -30,9 +30,9 @@ at startup.
 ## Compare queue delivery
 
 `delivery_test.go` substitutes the same reindex port with Laravel Queue or the
-existing Laravel-native Outbox producer. The case verifies visibility before
-commit, rollback of both writes, persistence after commit, and completion
-by both actual workers. Both workers call the same reindex operation. No
+existing Laravel-native Outbox producer. The case verifies visibility before commit, persistence after commit, and
+completion by both actual workers. On rollback Laravel never enqueues; Outbox
+rolls back the row already written in the transaction. Both workers call the same reindex operation. No
 external notifications, brokers, or changes to Flint are involved.
 
 SQLite uses a fresh file by default. To also run PostgreSQL and MySQL, set

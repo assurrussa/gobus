@@ -104,7 +104,7 @@ func TestRealQueueAndTransactionalOutbox(t *testing.T) {
 				schedule    ScheduleReindex
 			}{
 				{"laravel", "jobs", func(ctx context.Context, m ReindexPost) error {
-					_, err := queue.Dispatch(ctx, queuedReindex{m.ID})
+					_, err := queue.OnQueue("cqrs_probe").Dispatch(ctx, queuedReindex{m.ID})
 					return err
 				}},
 				{"outbox", jobs, func(ctx context.Context, m ReindexPost) error {
@@ -165,7 +165,7 @@ func TestRealQueueAndTransactionalOutbox(t *testing.T) {
 						t.Fatalf("commit did not save post: %v %v", p, err)
 					}
 					if mode.name == "laravel" {
-						client.Command("queue:work --stop-when-empty").AssertSuccessful()
+						client.Command("queue:work --queue=cqrs_probe --stop-when-empty").AssertSuccessful()
 						queryCount(ctx, 0)
 						indexed, err := db.Table("proof_reindexed").WhereEq("id", id).Exists(ctx)
 						if err != nil || !indexed {
