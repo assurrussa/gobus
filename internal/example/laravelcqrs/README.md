@@ -27,9 +27,19 @@ fixture registers a closed set exactly once; GoBus itself currently replaces
 duplicate registrations. A production host should reject duplicate mappings
 at startup.
 
-This first pass deliberately does not claim transaction or delivery guarantees:
-the reindex handler records an in-memory call. The next test must supply real
-Laravel Queue and transactional Outbox implementations of the same port,
-check commit and rollback with a fresh SQL fixture for every engine, and make
-sure delivery choice is not embedded in the use case. Do not use the fixture
-as application wiring.
+## Compare queue delivery
+
+`delivery_test.go` substitutes the same reindex port with Laravel Queue or the
+existing Laravel-native Outbox producer. The case verifies visibility before
+commit, rollback of both writes, persistence after commit, and completion
+by both actual workers. Both workers call the same reindex operation. No
+external notifications, brokers, or changes to Flint are involved.
+
+SQLite uses a fresh file by default. To also run PostgreSQL and MySQL, set
+`PROOF_POSTGRES` and `PROOF_MYSQL` to URLs for empty, disposable loopback
+databases named `cqrs_probe`. Use fresh databases for each run:
+these tests create and populate their own tables. The two modes have different
+tests inside the same database and never use tables from another application.
+
+This is a small comparison, not a production adapter. Retries and partial
+failures after a remote broker accepts a message are outside the spike.
